@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+*.log
+dist/qa-local-run.html
+dist/_mobile-preview.html
+dist/qa-local-audio.html

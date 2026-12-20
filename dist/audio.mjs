@@ -1,0 +1,25 @@
+// Local Web Audio mix: procedural SFX plus one optional original soundtrack.
+import {RaceMusic} from './music.mjs';
+export class TrailAudio {
+ constructor(){this.music=new RaceMusic();this.raceAudio=false;this.muted=false;this.visible=true;this.ctx=null;this.master=null;this.noise=null;this.flow=null;this.wind=null;this.rasp=null;this.until=0;this.foot=0;}
+ unlock(){if(this.muted||!this.visible)return;try{let A=globalThis.AudioContext||globalThis.webkitAudioContext;if(!A)return;if(!this.ctx){const c=this.ctx=new A();this.master=c.createGain();this.master.gain.value=.52;this.master.connect(c.destination);const length=c.sampleRate*2,thisBuf=this.noise=c.createBuffer(1,length,c.sampleRate);const data=thisBuf.getChannelData(0);let y=0,seed=762433;for(let n=0;n<length;n++){seed=(Math.imul(1664525,seed)+1013904223)>>>0;y=.58*y+.42*(seed/2147483648-1);data[n]=y;}this.flow=c.createBufferSource();this.flow.buffer=thisBuf;this.flow.loop=true;let filter=c.createBiquadFilter();filter.type='lowpass';filter.frequency.value=750;this.wind=c.createGain();this.wind.gain.value=0;this.flow.connect(filter);filter.connect(this.wind);this.wind.connect(this.master);let bright=c.createBiquadFilter();bright.type='highpass';bright.frequency.value=1450;this.rasp=c.createGain();this.rasp.gain.value=0;this.flow.connect(bright);bright.connect(this.rasp);this.rasp.connect(this.master);this.flow.start();}
+ if(this.ctx.state==='suspended'||this.ctx.state==='interrupted')this.ctx.resume().catch(()=>{});if(this.raceAudio)this.music.prepare(this.ctx,this.master);}catch{}}
+ startRace(){this.music.reset();this.raceAudio=true;this.music.setEnabled(!this.muted&&this.visible);this.unlock();}
+ endRace(){this.raceAudio=false;this.music.reset();this.quiet();}
+ syncMaster(){this.music.setEnabled(!this.muted&&this.visible);if(this.ctx&&this.master){this.master.gain.setTargetAtTime(this.muted||!this.visible?0:.52,this.ctx.currentTime,.027);}}
+ setVisible(v){this.visible=!!v;if(!v)this.quiet();this.syncMaster();}
+ setMuted(m){this.muted=!!m;this.syncMaster();if(!m)this.unlock();}
+ tone(f,d,a=.2,type='sine',delay=0,to=f){let c=this.ctx;if(!c||this.muted||c.state!=='running')return;try{let t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,to),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(this.master);o.start(t);o.stop(t+d+.012);o.onended=()=>{o.disconnect();g.disconnect();};}catch{}}
+ burst(d,a,f,type='lowpass',delay=0){let c=this.ctx;if(!c||!this.noise||this.muted||c.state!=='running')return;try{const t=c.currentTime+delay,n=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();n.buffer=this.noise;q.type=type;q.frequency.value=f;q.Q.value=.7;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(q);q.connect(g);g.connect(this.master);n.start(t);n.stop(t+d+.012);n.onended=()=>{n.disconnect();q.disconnect();g.disconnect();};}catch{}}
+ quiet(){this.music.modeTo('off');if(this.ctx){const t=this.ctx.currentTime;this.wind?.gain.setTargetAtTime(0,t,.04);this.rasp?.gain.setTargetAtTime(0,t,.04);}this.until=0;}
+ event(k){if(k==='scrape'){this.burst(.24,.28,1850,'bandpass');this.tone(850,.16,.07,'triangle',0,360);}
+ else if(k==='eject'){this.tone(157,.31,.37,'triangle',0,45);this.burst(.21,.35,310,'lowpass',.16);}
+ else if(k==='wait'){this.tone(1420,.24,.09,'sine');this.tone(2090,.18,.046,'sine',.048);}
+ else if(k==='return'){this.until=0;}
+ else if(k==='mount'){this.burst(.16,.19,380,'bandpass');this.tone(220,.17,.09,'triangle',.012,106);}
+ else if(k==='recover'){this.tone(660,.19,.15,'sine');this.tone(990,.24,.10,'sine',.085);}
+ else if(k==='catch'){this.tone(880,.22,.20);this.tone(1320,.30,.14,'sine',.075);this.tone(1760,.31,.10,'sine',.12);}
+ else if(k==='finish'){[660,830,990,1320].forEach((f,i)=>this.tone(f,.38,.23,'triangle',i*.095));}
+ else if(k==='count')this.tone(520,.12,.24,'sine');else if(k==='start')this.tone(930,.28,.26,'sine');}
+ update(dt,r){this.music.modeTo(this.raceAudio&&['race','recovery','finish'].includes(r.phase)?r.phase:'off');const c=this.ctx;if(!c||!this.wind||this.muted)return;const active=r.phase==='race',walking=r.phase==='recovery'&&r.recovery?.subphase==='return',t=c.currentTime,v=Math.min(1,r.speed/32);this.wind.gain.setTargetAtTime(active?.1+v*.35:0,t,.12);this.rasp.gain.setTargetAtTime(active?Math.min(.57,.03+Math.abs(r.slide||0)*.067+(r.brake||0)*.3):0,t,.09);if(!active&&!walking){this.until=0;return;}this.until-=dt;if(this.until<=0){if(walking){this.until=.23;this.burst(.095,.11,460,'lowpass');return;}this.foot++;this.until=this.foot%2===0?.075+(1-v)*.04:.17+(1-v)*.12;this.tone(this.foot%2===0?117:142,.075,.15,'triangle',0,42);if(this.foot%4===1){this.tone(1480,.15,.030,'sine');this.tone(2015,.1,.012,'sine',.019);}}}
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081e2c">
+<meta name="description" content="二頭のトナカイが先に曲がり、サンタのソリが外へ流れる。雪の峠を攻める3Dダウンヒル・タイムトライアル。">
+<title>サンタクロース峠｜雪上ダウンヒル</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./game.css">
+</head>
+<body>
+<main class="shell" id="app">
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.4c1.8 1.8 1.8 5.4 0 7.2m3-10.3c3.7 3.7 3.7 9.7 0 13.4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+ <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9z"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 2 3.2 3.1-7.1 6.9 7.1 6.9-3.2 3.1L4.3 12z"/></symbol>
+ <symbol id="i-brake" viewBox="0 0 24 24"><path d="M6 4h13l-3.2 16H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 7 8 3m-9 1 8 3m-9 1 8 3" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+ <symbol id="i-route" viewBox="0 0 32 30"><path d="M3 25 14 5l4 7 3-5 8 18H3z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m11 12 4 2 2-4m-3 15 4-5-3-2 3-4h-1" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+<section id="title" aria-label="タイトル画面">
+ <canvas id="titleReplay" aria-hidden="true"></canvas><div id="replayShade" aria-hidden="true"></div><div class="coverWash" aria-hidden="true"></div>
+ <header class="cap"><div class="flagLabel"><svg><use href="#i-route"/></svg><span>峠道競技会<span class="capThin"> ／ 雪上特別ステージ</span></span></div><div class="capControls"><button type="button" id="replayToggle" class="round" aria-label="プレイ映像を一時停止"><svg aria-hidden="true"><use href="#i-pause"/></svg></button><button type="button" class="round sound" aria-label="音を切り替える"></button></div></header>
+ <div class="hero">
+  <div class="tag"><i></i> ALPINE DOWNHILL <span>／</span> STAGE 01</div>
+  <h1>サンタクロース<span>峠</span></h1>
+  <div class="heroButtons"><button type="button" class="primary" id="start">レーススタート<svg><use href="#i-play"/></svg></button><button type="button" class="glass" id="how">遊び方</button></div>
+ </div>
+ <footer class="foot"><div><small>コース全長</small><strong id="courseKm">—</strong><em> km</em></div><i></i><div><small>種目</small><strong class="smallNumber">タイムトライアル</strong></div><i></i><div><small>自己ベスト</small><strong id="best">--:--.--</strong></div></footer>
+</section>
+
+<section id="stage" hidden aria-label="レース画面">
+ <canvas id="view" tabindex="0" aria-label="雪の峠道、サンタとトナカイの3Dレース"></canvas>
+ <div class="vignette" aria-hidden="true"></div>
+ <div class="raceTop">
+  <div id="chrono" class="chrono"><small>タイム</small><b id="timer">0:00.00</b></div>
+  <div class="courseRead"><div><span id="courseLabel">雪上ダウンヒル</span><b id="dist">0 m</b></div><div id="routeTrack"><i id="progress"></i></div></div>
+  <div id="speedMeter" class="speed"><b id="speed">0</b><small>km/h</small></div>
+  <button type="button" id="pause" class="round" aria-label="一時停止"><svg><use href="#i-pause"/></svg></button>
+ </div>
+ <div id="paceNote" class="pace"><span id="paceArrow" aria-hidden="true">↑</span><div><b id="paceTitle">ストレート</b><small id="paceSub">自動加速</small></div></div>
+ <div id="sideMeter" class="sideMeter" title="ソリの横振れ"><span>ソリの振れ</span><div class="sideR"><i id="sway"></i></div></div>
+ <div id="goSignal" class="goSignal" hidden></div>
+ <div id="feedback" class="feedback" hidden><b id="feedbackMain"></b><span id="feedbackSub"></span></div>
+ <div id="recovery" class="recovery" hidden><span>タイム計測中</span><b id="recoveryMain"></b><small id="recoverySub"></small></div>
+ <div id="tutorial" class="tutorial">手綱は短く <span>／</span> 急カーブの手前からブレーキ長押し</div>
+ <div class="controlBar" id="controls" aria-label="走行操作">
+  <div class="turnButtons"><button id="left" type="button" class="drive" aria-label="左に曲がる"><svg><use href="#i-left"/></svg></button><button id="right" type="button" class="drive" aria-label="右に曲がる"><svg style="transform:rotate(180deg)"><use href="#i-left"/></svg></button></div>
+  <div class="brakeButtons"><button id="brake" type="button" class="drive brake" aria-label="ブレーキ"><svg><use href="#i-brake"/></svg><span>ブレーキ</span></button></div>
+ </div>
+ <div id="driveKeys" class="driveKeys">← → 手綱　／　↓ ブレーキ</div>
+</section>
+
+<section id="help" class="overlay" hidden aria-labelledby="howHead">
+ <article class="panel"><div class="ribbonTag"><i></i> 走行前ブリーフィング</div><h2 id="howHead">ソリ一台分、<br>外を空けろ。</h2>
+ <ol class="tips"><li><span>01</span><div><b>左右でトナカイを操る</b><p>左右ボタンを短く押すか、画面を横に滑らせて手綱を引く。直線は自動で加速。</p></div></li><li><span>02</span><div><b>急カーブは手前で減速</b><p>ブレーキ長押しでソリの外振れを抑える。ソリが通るぶん、カーブの外側を空けよう。</p></div></li><li><span>03</span><div><b>落ちても、そこで終わらない</b><p>レールに触れると減速。サンタが落ちても、トナカイが待って再出発。タイムはその間も進む。</p></div></li></ol>
+ <p class="keyHint">PC：← → または A / D で手綱、↓ またはスペースでブレーキ。Esc で一時停止。</p><button type="button" class="primary block" id="closeHelp">わかった</button>
+ </article>
+</section>
+<section id="pausePanel" class="overlay" hidden aria-labelledby="pauseTitle"><article class="panel compact"><div class="ribbonTag"><i></i> タイム計測中断</div><h2 id="pauseTitle">一時停止</h2><button class="primary block" id="resume" type="button">レースに戻る</button><div class="pair"><button id="pauseHelp" type="button">遊び方</button><button id="pauseSound" class="soundText" type="button">音：オン</button></div><button class="plain" id="exit" type="button">タイトルへ</button></article></section>
+<section id="result" class="resultDock" hidden aria-labelledby="resultTitle"><article class="finishCard">
+ <div class="resultLead"><h2 id="resultTitle" tabindex="-1">峠、走破。</h2><p id="endHint"></p></div>
+ <div class="rankTime"><small>完走タイム</small><strong id="finalTime">0:00.00</strong></div>
+ <div class="figures"><div><b><span id="topSpeed">0</span><em>km/h</em></b><small>最高速</small></div><div><b id="catchSum">0</b><small>キャッチ</small></div><div><b id="hitSum">0</b><small>接触</small></div><div><b id="fallSum">0</b><small>落下</small></div></div>
+ <div class="resultActions"><button class="primary" id="again" type="button">もう一度走る<svg aria-hidden="true"><use href="#i-play"/></svg></button><button class="glass" id="back" type="button">タイトルへ</button></div>
+ </article></section>
+<div id="announcer" class="sr" aria-live="polite" aria-atomic="true"></div>
+<noscript>遊ぶにはJavaScriptを有効にしてください。</noscript>
+</main><script type="module" src="./ui.mjs"></script>
+</body></html>
