@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "santa-toge",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // npm run build が dist/santa-toge/ に生成したファイルを公開する。
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "routes": [
+    {"pattern": "game.chozo.net/santa-toge", "zone_name": "chozo.net"},
+    {"pattern": "game.chozo.net/santa-toge/*", "zone_name": "chozo.net"}
+  ]
+}

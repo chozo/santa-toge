@@ -13,11 +13,12 @@ npm test         # ロジック・描画・UI のテスト（57件）
 npm run build    # 公開用ファイルを dist/santa-toge/ に生成
 npm run e2e      # ビルド後、インストール済みの Chrome で通しプレイを4つの画面サイズで確認
 npm run ogp      # OGP画像とホーム画面用アイコンを作り直す
+npm run promo    # 告知動画を作り直す（../video/ に出力）
 ```
 
 - ES Modules と BGM を読み込むため、`index.html` を `file://` で直接開かない。
 - `dist/` はビルドのたびに作り直すので、直接編集しない（Git にも含めない）。
-- GitHub への push だけではゲームは公開されない。Cloudflare の公開設定とライセンスはまだ用意していない。
+- GitHub への push だけではゲームは公開・更新されない（「公開」を参照）。
 - iPhone Safari 実機でのフレームレート、同時タッチ、端末スピーカーの音量は未確認。
 
 ## ファイル構成
@@ -28,20 +29,42 @@ src/                  ゲーム本体（*.mjs）と style.css
 assets/               ゲームで使う画像（webp）と BGM（mp3）
 public/               favicon.svg / favicon.png / ogp.png（公開ルート直下に置く）
 tests/                自動テスト
+wrangler.jsonc        Cloudflare Workers の公開設定
 tools/serve.mjs       開発用サーバー
 tools/build-dist.mjs  公開用ファイルの生成
 tools/e2e.mjs         Chrome での動作確認
 tools/ogp/            OGP画像とホーム画面用アイコンの生成
+tools/promo/          告知動画の撮影・台本・BGMの合成
 tools/qa/             開発用の試走ページの生成と、テスト用の自動操縦
 tools/artwork/        画像の生成スクリプトと、ゲームでは未使用のカバー画像（cover.webp）
 tools/music/          BGM の生成スクリプト
 ```
+
+## 公開（Cloudflare Workers）
+
+公開URLは <https://game.chozo.net/santa-toge/>。Worker 名は `santa-toge` で、`game.chozo.net/santa-toge` と `game.chozo.net/santa-toge/*` のルートだけを受け持つ（workers.dev は使わない）。
+
+```sh
+npm run deploy   # dist/ を作り直してから公開
+E2E_URL=https://game.chozo.net/santa-toge/ npm run e2e   # 公開版の通しプレイを確認
+```
+
+リポジトリは非公開で、ライセンスはまだ付けていない。
 
 ### ファビコンとSNS共有画像
 
 - `public/favicon.svg` はサンタクロースの顔。16px のタブ表示でも分かるよう、目と帽子を大きくしている。`public/favicon.png`（180px）は iPhone などのホーム画面用で、SVG から作る。
 - `public/ogp.png`（1200×630）は、ゲーム本体の描画を背景にして題名と公開URLを重ねたもの。`npm run ogp` で作り直せる（インストール済みの Chrome と、macOS のヒラギノ書体を使う）。場面は `OGP_S=700` のように距離で変えられる。
 - `index.html` の canonical・`og:url`・`og:image` は `https://game.chozo.net/santa-toge/` を指す。公開先を変える場合は一緒に直す。
+
+### 告知動画
+
+`npm run promo` で、縦型 1080×1920・約29秒の動画を `../video/santa-toge-promo.mp4` に書き出す（約1分。表紙は `santa-toge-promo-cover.jpg`）。動画はリポジトリに含めない。
+
+- 台本は `tools/promo/scenario.js`、字幕やカードの見た目は `tools/promo/promo.css`。各場面は計算で直前まで進めてから撮るので、毎回同じ走りになる。
+- `PROMO_EVERY=12 npm run promo` … 確認用の一覧画像だけを撮る。`PROMO_ENCODE_ONLY=1 npm run promo` … 撮り直さずに音と書き出しだけやり直す（`../video/work/` が残っている場合）。
+- BGM は `tools/promo/make-bgm.mjs` が一から合成する書き下ろしの曲で、外部の音源は使っていない。効果音はゲームと同じ関数で鳴らす。
+- 撮影の入口（`window.__game`）は `src/promo.mjs` にあり、URL に `?promo` を付けたときだけ読み込む。
 
 ### すぐに再現したい場面
 

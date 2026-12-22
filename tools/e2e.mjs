@@ -1,4 +1,5 @@
 // 公開用ファイル（dist/）を /santa-toge/ のパスで配信し、インストール済みの Chrome で通しプレイを確認する。
+// 環境変数 E2E_URL を指定すると、公開済みの URL に対して同じ確認をする。
 // 時計を早送りするので、無操作の完走（約2分）も短時間で終わる。
 // スクリーンショットは引数のフォルダに保存する（省略時は保存しない）。
 import assert from 'node:assert/strict';
@@ -21,7 +22,7 @@ const server=createServer(async(req,res)=>{
  }catch{res.writeHead(404);res.end();}
 });
 await new Promise(done=>server.listen(0,'127.0.0.1',done));
-const url=`http://127.0.0.1:${server.address().port}${base}`;
+const url=process.env.E2E_URL||`http://127.0.0.1:${server.address().port}${base}`;
 const sizes=[['phone',390,844],['small',360,640],['pc',1280,800],['landscape',844,390]];
 
 async function check(browser,[name,width,height]){
