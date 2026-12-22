@@ -1,6 +1,6 @@
 .DS_Store
 node_modules/
+dist/
 *.log
-dist/qa-local-run.html
-dist/_mobile-preview.html
-dist/qa-local-audio.html
+__pycache__/
+qa-local-*.html

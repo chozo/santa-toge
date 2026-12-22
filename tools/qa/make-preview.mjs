@@ -1,19 +1,19 @@
 import {fileURLToPath} from 'node:url';
 import {readFile,writeFile,unlink} from 'node:fs/promises';
-const file=new URL('../dist/qa-local-run.html',import.meta.url);
+const file=new URL('../../qa-local-run.html',import.meta.url);
 if(process.argv.includes('--clean')){await unlink(file).catch(()=>{});console.log('Preview-only driver removed.');}else{
-const [index,entry]=await Promise.all(['index.html','ui.mjs'].map(n=>readFile(new URL(n,file),'utf8')));
-const match='race.start();',scriptTag='<script type="module" src="./ui.mjs"></script>';
+const [index,entry]=await Promise.all(['index.html','src/ui.mjs'].map(n=>readFile(new URL(n,file),'utf8')));
+const match='race.start();',scriptTag='<script type="module" src="./src/ui.mjs"></script>';
 if(!entry.includes(match)||!index.includes(scriptTag))throw new Error('Preview seed needs updating to match the public entry');
 // Copy the real page and controller into one temporary test document. Only the first
 // start is seeded near the goal; production has no test switches or exported race state.
-const quickEntry=entry.replace('tonakai-toge.v1.','tonakai-toge.local-test.')
+const quickEntry=entry.replaceAll("from './","from './src/").replace("PREFIX='tonakai-toge.'","PREFIX='tonakai-toge.local-test.'")
  .replace(match,match+`if(__seed){__seed=false;Object.assign(race,{phase:'race',s:LENGTH-42,speed:23,x:.12,sledX:-.44,rideTime:66.8,elapsed:66.8,peakSpeed:27.5});}`)
  +`\nlet __seed=true;window.__finishSample=()=>({renderS:race.outro?.s,dist:race.s,time:race.elapsed,phase:race.phase});`;
 const quickPage=JSON.stringify(index.replace(scriptTag,`<script type="module">${quickEntry}</script>`)).replace(/</g,'\\u003c');
 await writeFile(file,`<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>サンタクロース峠・端末幅の操作試走</title><style>body{margin:0;background:#101c26;color:white;font:14px system-ui;display:flex;gap:12px}iframe{width:min(390px,73vw);height:min(780px,93vh);border:0}button{display:block;padding:10px 15px;margin:9px 0}aside{max-width:230px}p{line-height:1.6}</style><iframe title="実際のレース入口" src="./index.html" id="f"></iframe><aside><h3>公開外の操作チェック</h3><button data-test="finish">結果演出：ゴール手前から</button><button data-test="free">手動レース</button><button data-test="safe">初見：0.9秒遅れの最初のS字</button><button data-test="drive">実操作：全コースの試走</button><button data-test="touch">軽い接触：左手綱を短く保持</button><button data-test="idle">無操作：何度落ちてもゴール</button><p id="status">実画面のステア・ブレーキに指で入力します。</p><p id="eventLog" style="white-space:pre-line;font-size:12px"></p></aside>
 <script type=module>
-import{Race}from'./sim.mjs';import{turnInfo}from'./course.mjs';
+import{Race}from'./src/sim.mjs';import{turnInfo}from'./src/course.mjs';
 const f=document.querySelector('#f'),state=document.querySelector('#status'), log=document.querySelector('#eventLog');let frame=0,gen=0;
 for(let b of document.querySelectorAll('[data-test]'))b.onclick=()=>restart(b.dataset.test);
 const quickPage=${quickPage};

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>サンタクロース峠</title>
+<rect width="64" height="64" rx="14" fill="#12395a"/>
+<!-- 帽子 -->
+<path d="M11 29C12 13 24 4 37 5c10 .800 17 8 18.500 19L50 29z" fill="#e23b30"/>
+<path d="M37 5c10 .800 17 8 18.500 19l-6 2C48 17 44 10 37 5z" fill="#b3241f"/>
+<!-- ひげ -->
+<path d="M9 28C6 47 17 61 32 61s26-14 23-33z" fill="#fff"/>
+<!-- 顔 -->
+<path d="M14 30h36v6c0 9-8 14-18 14S14 45 14 36z" fill="#ffcfa6"/>
+<circle cx="18" cy="42" r="3.300" fill="#ff9d85"/><circle cx="46" cy="42" r="3.300" fill="#ff9d85"/>
+<!-- 口ひげ -->
+<path d="M32 43c-4-3.500-11-2.500-14 3.500 3 6 11 6.500 14 4.500 3 2 11 1.500 14-4.500C43 40.500 36 39.500 32 43z" fill="#fff"/>
+<path d="M27.500 51h9c-.500 3.500-2.300 5-4.500 5s-4-1.500-4.500-5z" fill="#c8362f"/>
+<!-- 目・鼻 -->
+<ellipse cx="23" cy="36" rx="3.400" ry="3.900" fill="#141b28"/><ellipse cx="41" cy="36" rx="3.400" ry="3.900" fill="#141b28"/><circle cx="24.200" cy="34.700" r="1.100" fill="#fff"/><circle cx="42.200" cy="34.700" r="1.100" fill="#fff"/>
+<circle cx="32" cy="40.500" r="3.700" fill="#f0705a"/>
+<!-- 帽子のふちとぼんぼり -->
+<rect x="7" y="22.500" width="50" height="10" rx="5" fill="#fff"/>
+<circle cx="55" cy="27" r="7" fill="#fff" stroke="#12395a" stroke-width="1.600"/>
+</svg>

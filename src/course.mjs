@@ -53,3 +53,31 @@ export function turnInfo(s){
  const t=TURNS.find(t=>s<t.end);if(!t)return{direction:0,severity:0,distance:Math.max(0,LENGTH-s),name:'フィニッシュ',active:false,index:-1};
  return {...t,distance:Math.max(0,t.start-s),active:s>=t.start};
 }
+
+// ---- Set pieces. All sit on straights, at fixed distances, so a run stays learnable. ----
+// log: spans x0..x1 and leaves one side open. ball: rolls across from side `from` once the
+// team is `BALL.trigger` metres away, so approach speed decides where it is met.
+export const HAZARDS=Object.freeze([
+ {type:'ball',s:524,from:1},{type:'log',s:964,x0:-WIDTH,x1:.1},
+ {type:'ball',s:1250,from:-1},{type:'log',s:1470,x0:-.1,x1:WIDTH}
+].map((h,index)=>Object.freeze({...h,index})));
+export const BALL=Object.freeze({trigger:62,radius:1,start:7.5,rate:3.4});
+export const ballX=(h,age)=>h.from*(BALL.start-BALL.rate*age);
+export const JUMPS=Object.freeze([264,744,1592]);
+// A rounded snowdrift: `length` metres of rise to `height`, leaving the crest at slope `kick`.
+export const RAMP=Object.freeze({length:5.5,height:1.05,kick:.19});
+export function rampLift(s){for(const j of JUMPS){const d=s-j;if(d>=-RAMP.length&&d<=0){const u=(d+RAMP.length)/RAMP.length;return RAMP.height*u*u*(3-2*u)+RAMP.kick*RAMP.length*u*u*(u-1);}}return 0;}
+// Height above the road for any point of the team. The arc depends on distance from the lip,
+// so the sled follows the same path as the deer 4.4 m later.
+export function liftAt(sim,s){
+ const f=sim?.flight,d=f?s-f.s0:-1;
+ if(d>0)return Math.max(0,RAMP.height+RAMP.kick*d-8*d*d/(f.v*f.v));
+ return rampLift(s);
+}
+// Next thing to announce that is not a bend.
+export function nextAlert(s){
+ let best=null;
+ for(const h of HAZARDS)if(h.s>s&&(!best||h.s<best.s))best={type:h.type,s:h.s,open:h.type==='log'?(h.x0<-1?1:-1):0};
+ for(const j of JUMPS)if(j>s&&(!best||j<best.s))best={type:'jump',s:j,open:0};
+ return best&&{...best,distance:best.s-s};
+}

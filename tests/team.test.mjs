@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {drawTeam,modelStats,recoveryRiderPose} from '../dist/team.mjs';
-import {makeCamera} from '../dist/world.mjs';
+import {drawTeam,modelStats,recoveryRiderPose} from '../src/team.mjs';
+import {makeCamera} from '../src/world.mjs';
 const base={s:30,x:0,sledX:0,sledYaw:0,speed:22,phase:'race',elapsed:2,clock:2,lean:0};
 function inspect(sim){
  let paths=[],p=[],ink='#000',n=0;

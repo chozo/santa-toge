@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeCamera,createWorld} from '../dist/world.mjs';
-import {trackPose,LENGTH} from '../dist/course.mjs';
+import {makeCamera,createWorld} from '../src/world.mjs';
+import {trackPose,LENGTH} from '../src/course.mjs';
 test('pursuit camera follows both the lead team and the delayed sideways sled on either hand of the pass',()=>{
  for(const [w,h] of [[390,720],[320,490],[800,400],[1280,730]])for(let s=5;s<LENGTH;s+=17)for(const side of [-1,1]){
  const sim={s,x:-.6*side,sledX:3.52*side,speed:28,lean:.97*side,phase:'race'};

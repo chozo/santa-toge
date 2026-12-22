@@ -34,4 +34,4 @@ for vi in range(N):
     if r.random()<.47: faces.append((h*.42+z+.007+m*.0001,[v(.36,c,.025),v(.55,c+side*.12,.023),v(.90,c,.013),v(.58,c-side*.09,.024)],col((218,225,224),shade)))
  for z,poly,c in sorted(faces,key=lambda a:a[0]):d.polygon([px(v) for v in poly],fill=c)
  out=out.resize((W,H),Image.Resampling.LANCZOS);im.alpha_composite(out,(W*vi,0))
-im.save(Path(__file__).resolve().parent.parent/'artwork'/'spruce-study.webp',quality=90,method=6)
+im.save(Path(__file__).resolve().parent/'spruce-study.webp',quality=90,method=6)

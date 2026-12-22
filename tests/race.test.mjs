@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Race,RULES} from '../dist/sim.mjs';
-import {TURNS,LENGTH,WIDTH,curveAt,gradeAt,heightAt,trackPose,turnInfo,runoutCurveAt} from '../dist/course.mjs';
-import {drive,runRace,keyPilot,lateBrake} from '../qa/pilot.mjs';
+import {Race,RULES} from '../src/sim.mjs';
+import {TURNS,LENGTH,WIDTH,curveAt,gradeAt,heightAt,trackPose,turnInfo,runoutCurveAt} from '../src/course.mjs';
+import {drive,runRace,keyPilot,lateBrake} from '../tools/qa/pilot.mjs';
 const noop=()=>({}),r3=()=>{let r=new Race(); r.start();for(let i=0;i<181;i++)r.tick(1/60);return r;};
 test('countdown, pause, resume, and reset neither advance the course nor lose the timer',()=>{
  let r=new Race();assert.equal(r.phase,'ready');r.start();r.tick(.25);r.pause();r.tick(1);assert.equal(r.countdown.toFixed(2),'2.75');assert.equal(r.phase,'paused');r.resume();for(let i=0;i<12;i++)r.tick(.25);assert.equal(r.phase,'race');

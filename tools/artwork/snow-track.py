@@ -21,4 +21,4 @@ for z in [.085,.28,.433,.553,.71,.808,.948]:
 v+=8*np.exp(-((d-.985)/.012)**2)
 # Cold blue bounce, sandy neutral rim lit by sunset.
 a=np.stack([v*.92-3,v*1.01+2,v*1.025+10],axis=2)
-im=Image.fromarray(np.uint8(a.clip(0,255)));im.save(Path(__file__).resolve().parents[1]/'dist'/'snowtrack.webp',quality=85,method=6)
+im=Image.fromarray(np.uint8(a.clip(0,255)));im.save(Path(__file__).resolve().parents[2]/'assets'/'snowtrack.webp',quality=85,method=6)

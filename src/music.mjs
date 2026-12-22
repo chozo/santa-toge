@@ -1,6 +1,6 @@
 // Gapless Web Audio transport for our locally rendered 32-bar stereo instrumental.
 // A single cached decode and an audio-clock source: no per-note work in the render loop.
-export const MUSIC_URL=new URL('./redline-below-zero.mp3',import.meta.url);
+export const MUSIC_URL=new URL('../assets/redline-below-zero.mp3',import.meta.url);
 export const LOOP_SECONDS=48;
 const levels={race:.61,recovery:.26,finish:.37};
 export class RaceMusic {

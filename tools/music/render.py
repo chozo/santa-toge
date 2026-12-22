@@ -148,7 +148,7 @@ for delay,v in [(.029,.065),(.043,.044),(.072,.027)]:
 duck=(1-.20*np.exp(-(np.arange(N)%round(BEAT*SR))/(SR*.063)))[:,None]
 mix=rhythm*.92+(synth+lead+space)*duck
 mix=np.tanh(mix*1.29);mix*=.89/np.max(np.abs(mix))
-root=Path(__file__).resolve().parents[1];dest=root/'dist'/'redline-below-zero.mp3'
+root=Path(__file__).resolve().parents[2];dest=root/'assets'/'redline-below-zero.mp3'
 with tempfile.TemporaryDirectory() as tmp:
     wav=Path(tmp)/'mix.wav';write(wav,SR,(mix*32767).astype(np.int16))
     subprocess.run(['ffmpeg','-v','error','-y','-i',str(wav),'-c:a','libmp3lame','-b:a','160k','-map_metadata','-1','-metadata','title=Redline Below Zero','-metadata','album=Tonakai Toge',str(dest)],check=True)

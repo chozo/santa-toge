@@ -4,10 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#081e2c">
-<meta name="description" content="二頭のトナカイが先に曲がり、サンタのソリが外へ流れる。雪の峠を攻める3Dダウンヒル・タイムトライアル。">
+<meta name="description" content="二頭のトナカイが先に曲がり、サンタのソリが外へ流れる。雪玉をかわし、雪だまりで跳ぶ3Dダウンヒル・タイムトライアル。">
 <title>サンタクロース峠｜雪上ダウンヒル</title>
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./game.css">
+<link rel="canonical" href="https://game.chozo.net/santa-toge/">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./favicon.png" sizes="180x180">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="サンタクロース峠">
+<meta property="og:title" content="サンタクロース峠">
+<meta property="og:description" content="雪玉をかわし、雪だまりで跳び、カーブで外へ流れるソリをさばく。サンタとトナカイの3Dダウンヒル・タイムトライアル。">
+<meta property="og:url" content="https://game.chozo.net/santa-toge/">
+<meta property="og:image" content="https://game.chozo.net/santa-toge/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="「サンタクロース峠」。夕暮れの雪の峠道で、二頭のトナカイが引く赤いソリが外へ振れながらカーブを駆け下りる。">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
 <main class="shell" id="app">
@@ -18,6 +31,7 @@
  <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9z"/></symbol>
  <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 2 3.2 3.1-7.1 6.9 7.1 6.9-3.2 3.1L4.3 12z"/></symbol>
  <symbol id="i-brake" viewBox="0 0 24 24"><path d="M6 4h13l-3.2 16H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 7 8 3m-9 1 8 3m-9 1 8 3" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c3 1 4.6 3.6 4.6 7 0 3.800 .9 5 2.400 6.500H3C4.500 16 5.400 14.800 5.400 11 5.400 7.600 7 5 10 4a2 2 0 0 1 2-2zm-2.600 17h5.200a2.600 2.600 0 0 1-5.200 0z"/></symbol>
  <symbol id="i-route" viewBox="0 0 32 30"><path d="M3 25 14 5l4 7 3-5 8 18H3z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m11 12 4 2 2-4m-3 15 4-5-3-2 3-4h-1" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 </svg>
 <section id="title" aria-label="タイトル画面">
@@ -45,28 +59,28 @@
  <div id="goSignal" class="goSignal" hidden></div>
  <div id="feedback" class="feedback" hidden><b id="feedbackMain"></b><span id="feedbackSub"></span></div>
  <div id="recovery" class="recovery" hidden><span>タイム計測中</span><b id="recoveryMain"></b><small id="recoverySub"></small></div>
- <div id="tutorial" class="tutorial">手綱は短く <span>／</span> 急カーブの手前からブレーキ長押し</div>
+ <div id="tutorial" class="tutorial">急カーブは手前でブレーキ <span>／</span> 直線は鈴でブースト</div>
  <div class="controlBar" id="controls" aria-label="走行操作">
   <div class="turnButtons"><button id="left" type="button" class="drive" aria-label="左に曲がる"><svg><use href="#i-left"/></svg></button><button id="right" type="button" class="drive" aria-label="右に曲がる"><svg style="transform:rotate(180deg)"><use href="#i-left"/></svg></button></div>
-  <div class="brakeButtons"><button id="brake" type="button" class="drive brake" aria-label="ブレーキ"><svg><use href="#i-brake"/></svg><span>ブレーキ</span></button></div>
+  <div class="brakeButtons"><button id="boost" type="button" class="drive boost" aria-label="鈴ブースト"><svg><use href="#i-bell"/></svg><span>ブースト</span><div class="bells" aria-hidden="true"><u><i id="bell0"></i></u><u><i id="bell1"></i></u><u><i id="bell2"></i></u></div></button><button id="brake" type="button" class="drive brake" aria-label="ブレーキ"><svg><use href="#i-brake"/></svg><span>ブレーキ</span></button></div>
  </div>
- <div id="driveKeys" class="driveKeys">← → 手綱　／　↓ ブレーキ</div>
+ <div id="driveKeys" class="driveKeys">← → 手綱　／　↓ ブレーキ　／　↑ ブースト</div>
 </section>
 
 <section id="help" class="overlay" hidden aria-labelledby="howHead">
  <article class="panel"><div class="ribbonTag"><i></i> 走行前ブリーフィング</div><h2 id="howHead">ソリ一台分、<br>外を空けろ。</h2>
- <ol class="tips"><li><span>01</span><div><b>左右でトナカイを操る</b><p>左右ボタンを短く押すか、画面を横に滑らせて手綱を引く。直線は自動で加速。</p></div></li><li><span>02</span><div><b>急カーブは手前で減速</b><p>ブレーキ長押しでソリの外振れを抑える。ソリが通るぶん、カーブの外側を空けよう。</p></div></li><li><span>03</span><div><b>落ちても、そこで終わらない</b><p>レールに触れると減速。サンタが落ちても、トナカイが待って再出発。タイムはその間も進む。</p></div></li></ol>
- <p class="keyHint">PC：← → または A / D で手綱、↓ またはスペースでブレーキ。Esc で一時停止。</p><button type="button" class="primary block" id="closeHelp">わかった</button>
+ <ol class="tips"><li><span>01</span><div><b>左右でトナカイを操る</b><p>左右ボタンを短く押すか、画面を横に滑らせて手綱を引く。直線は自動で加速。</p></div></li><li><span>02</span><div><b>急カーブは手前で減速</b><p>ブレーキ長押しでソリの外振れを抑える。ソリが通るぶん、カーブの外側を空けよう。</p></div></li><li><span>03</span><div><b>攻めて鈴を鳴らし、ブースト</b><p>スイングキャッチ、障害物やレールすれすれ、きれいなジャンプで鈴がたまる。直線で使って一気に加速。</p></div></li><li><span>04</span><div><b>雪玉と倒木をかわせ</b><p>ぶつかるとサンタが落ちる。落ちてもトナカイが待って再出発するが、タイムは進む。</p></div></li></ol>
+ <p class="keyHint">PC：← → または A / D で手綱、↓ またはスペースでブレーキ、↑ または Shift でブースト。Esc で一時停止。</p><button type="button" class="primary block" id="closeHelp">わかった</button>
  </article>
 </section>
 <section id="pausePanel" class="overlay" hidden aria-labelledby="pauseTitle"><article class="panel compact"><div class="ribbonTag"><i></i> タイム計測中断</div><h2 id="pauseTitle">一時停止</h2><button class="primary block" id="resume" type="button">レースに戻る</button><div class="pair"><button id="pauseHelp" type="button">遊び方</button><button id="pauseSound" class="soundText" type="button">音：オン</button></div><button class="plain" id="exit" type="button">タイトルへ</button></article></section>
 <section id="result" class="resultDock" hidden aria-labelledby="resultTitle"><article class="finishCard">
  <div class="resultLead"><h2 id="resultTitle" tabindex="-1">峠、走破。</h2><p id="endHint"></p></div>
  <div class="rankTime"><small>完走タイム</small><strong id="finalTime">0:00.00</strong></div>
- <div class="figures"><div><b><span id="topSpeed">0</span><em>km/h</em></b><small>最高速</small></div><div><b id="catchSum">0</b><small>キャッチ</small></div><div><b id="hitSum">0</b><small>接触</small></div><div><b id="fallSum">0</b><small>落下</small></div></div>
+ <div class="figures"><div><b><span id="topSpeed">0</span><em>km/h</em></b><small>最高速</small></div><div><b id="catchSum">0</b><small>キャッチ</small></div><div><b id="nearSum">0</b><small>ギリギリ</small></div><div><b id="hitSum">0</b><small>接触</small></div><div><b id="fallSum">0</b><small>落下</small></div></div>
  <div class="resultActions"><button class="primary" id="again" type="button">もう一度走る<svg aria-hidden="true"><use href="#i-play"/></svg></button><button class="glass" id="back" type="button">タイトルへ</button></div>
  </article></section>
 <div id="announcer" class="sr" aria-live="polite" aria-atomic="true"></div>
 <noscript>遊ぶにはJavaScriptを有効にしてください。</noscript>
-</main><script type="module" src="./ui.mjs"></script>
+</main><script type="module" src="./src/ui.mjs"></script>
 </body></html>

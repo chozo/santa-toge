@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const path=(f)=>new URL('../dist/'+f,import.meta.url).href;
-const html=await readFile(new URL(path('index.html')),'utf8');
+const path=(f)=>new URL('../src/'+f,import.meta.url).href;
+const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
 const original=await readFile(new URL(path('ui.mjs')),'utf8');
 class Element{
  constructor(){this.handlers={};this.hidden=false;this.textContent='';this.attrs={};this.style={};const set=new Set();this.classList={contains:a=>set.has(a),toggle:(a,v)=>v?set.add(a):set.delete(a)};}
@@ -60,7 +60,7 @@ test('real entry UI: driving, Santa recovery and the live course behind fixed re
  frames(62);
  assert.equal(observed.outcome,'clear');assert(observed.ejections>=3);assert(!nodes.result.hidden);
  assert.match(html,/<section id="result" class="resultDock"/);assert(!nodes.stage.hidden);assert(nodes.chrono.hidden&&nodes.speedMeter.hidden&&nodes.paceNote.hidden);
- assert.equal(nodes.hitSum.textContent,String(observed.impacts));assert.equal(nodes.fallSum.textContent,String(observed.ejections));assert.equal(+mem.get('tonakai-toge.v1.best'),observed.elapsed);assert.equal(bestWrites,1);
+ assert.equal(nodes.hitSum.textContent,String(observed.impacts));assert.equal(nodes.fallSum.textContent,String(observed.ejections));assert.equal(+mem.get('tonakai-toge.v2.best'),observed.elapsed);assert.equal(bestWrites,1);
  const resultText=()=>[nodes.finalTime.textContent,nodes.topSpeed.textContent,nodes.catchSum.textContent,nodes.hitSum.textContent,nodes.fallSum.textContent,nodes.dist.textContent],textAtResult=resultText(),resultS=lastDrawS,resultDraws=drawCount;
  frames(180);assert(lastDrawS>resultS+30);assert.equal(drawCount,resultDraws+180);assert.deepEqual(resultText(),textAtResult);assert.deepEqual(goalMetrics(),goal);
  const previousDraws=drawCount,pausedOutroS=lastDrawS;doc.hidden=true;doc.fire('visibilitychange');assert.equal(q.size,0);frames(2400);assert.equal(lastDrawS,pausedOutroS);assert.equal(drawCount,previousDraws);assert(nodes.pausePanel.hidden);

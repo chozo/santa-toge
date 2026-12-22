@@ -1,7 +1,7 @@
 // Articulated, perspective-projected 3D racing team. X right / Y up / Z forward.
 // Models are built once. Joint, rein and rider transforms are driven by the race sim.
 // Whole-team painter sorting permits the two leads and sled to overlap on a hairpin.
-import {trackPose} from './course.mjs';
+import {trackPose,liftAt} from './course.mjs';
 
 const T=2*Math.PI, clamp=(n,l,h)=>Math.max(l,Math.min(n,h)), sat=n=>clamp(n,0,1),
  mix=(a,b,t)=>a+(b-a)*t, smooth=(p)=>{p=sat(p);return p*p*(3-2*p);},
@@ -179,7 +179,7 @@ function santaLeg(sign){let m=mesh();
  return m;
 }
 const santaLegs=[santaLeg(-1),santaLeg(1)];
-function spatial(s,x){let p=trackPose(s),ahead=trackPose(s+.25),b=Math.atan2(ahead.y-p.y,.25),m=mat(p.x,p.y,p.z,p.yaw,-b,0);return mul(m,mat(x,0,0));}
+function spatial(s,x,sim=null){let p=trackPose(s),ahead=trackPose(s+.25),up=sim?liftAt(sim,s):0,rise=sim?liftAt(sim,s+.25)-up:0,b=Math.atan2(ahead.y-p.y+clamp(rise,-.12,.12),.25),m=mat(p.x,p.y+up,p.z,p.yaw,-b,0);return mul(m,mat(x,0,0));}
 
 // Shared with the chase camera: all states use the same world path; y is hip height
 // relative to the snowy road. This returns positions, not animation state mutations.
@@ -236,7 +236,7 @@ export function recoveryRiderPose(sim){
  return f;
 }
 const SUN=norm([-.49,.79,-.36]),eyeLit=[-.31,.84,-.44];
-function setup(ctx,project){
+function setup(ctx,project,night=0){
  let sorted=[];
  return{
   put(mesh,m,clip=-Infinity){
@@ -246,7 +246,7 @@ function setup(ctx,project){
     let depth=0,ok=true;for(let j of ii){if(!V[j]){ok=false;break;}depth+=V[j].z;}if(!ok)continue;
     let nx=m[0]*n[0]+m[1]*n[1]+m[2]*n[2],ny=m[4]*n[0]+m[5]*n[1]+m[6]*n[2],nz=m[8]*n[0]+m[9]*n[1]+m[10]*n[2];
     let nd=nx*SUN[0]+ny*SUN[1]+nz*SUN[2];
-    let lum=clamp(.30+.53*Math.max(-.28,nd)+.08*ny,0,1);
+    let lum=clamp(.30+.53*Math.max(-.28,nd)+.08*ny-.13*night,0,1);
     sorted.push({d:depth/ii.length,ink:ink(c,lum),v:V,ii});
    }
   },
@@ -298,13 +298,13 @@ export function drawTeam(ctx,project,sim,options={}){
   bump=phase==='race'&&scrape>=0&&scrape<.65?(1-scrape/.65)*Math.sin(T*scrape/.75):0,
   side=Math.sign(r?.side||sim.side||lean)||1,
   look=r?r.subphase==='fall'?between(r.progress,.23,.96):r.subphase==='mount'?1-between(r.progress,.37,.97):1:0;
- const sledGround=spatial(s-4.4,cart), sledM=mul(sledGround,mat(0,.02+.016*Math.sin(s*2.1)*gallop,0,yaw,-.022*bump,-.055*lean));
- const runner=setup(ctx,project),hitches=[],mouths=[],glows=[];ctx.save();shadow(ctx,project,mul(sledGround,mat(0,0,0,yaw)),.84,1.37,.18);
+ const sledGround=spatial(s-4.4,cart), sledM=mul(spatial(s-4.4,cart,sim),mat(0,.02+.016*Math.sin(s*2.1)*gallop,0,yaw,-.022*bump,-.055*lean));
+ const runner=setup(ctx,project,options.night||0),hitches=[],mouths=[],glows=[];ctx.save();shadow(ctx,project,mul(sledGround,mat(0,0,0,yaw)),.84,1.37,.18);
  for(let di=0;di<2;di++){
-  let d=di===0?-1:1,sv=s+(di===0?.06:-.20),deerG=spatial(sv,x+d*.53),f=s*1.30+di*1.4;
+  let d=di===0?-1:1,sv=s+(di===0?.06:-.20),deerG=spatial(sv,x+d*.53),deerA=spatial(sv,x+d*.53,sim),f=s*1.30+di*1.4;
   shadow(ctx,project,deerG,.39,.96,.18);
   let lift=.07*Math.pow(.5+.5*Math.cos(f*2),1.5)*gallop;
-  let deerM=mul(deerG,mat(0,lift,0,(sim.steer||0)*.07,-.046*Math.sin(f)*gallop,-(sim.steer||0)*.046*gallop,1));
+  let deerM=mul(deerA,mat(0,lift,0,(sim.steer||0)*.07,-.046*Math.sin(f)*gallop,-(sim.steer||0)*.046*gallop,1));
   // Articulated neck + head let both reindeer look over their outside shoulder.
   const wag=look*.03*Math.sin(time*5+di*1.4),neckM=look?mul(deerM,pivot(0,1.12,.27,d*.55*look,-.03*look)):deerM;
   const deerHead=look?mul(neckM,pivot(0,1.55,.48,d*(1.19*look+wag),-.10*look,-d*.08*look)):deerM;

@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import{Race}from'../dist/sim.mjs';import{makeCamera}from'../dist/world.mjs';import{trackPose,TURNS,LENGTH}from'../dist/course.mjs';import{lateBrake}from'../qa/pilot.mjs';
-import{recoveryRiderPose}from'../dist/team.mjs';
+import{Race}from'../src/sim.mjs';import{makeCamera}from'../src/world.mjs';import{trackPose,TURNS,LENGTH}from'../src/course.mjs';import{lateBrake}from'../tools/qa/pilot.mjs';
+import{recoveryRiderPose}from'../src/team.mjs';
 import{readdir,readFile,access}from'node:fs/promises';import path from 'node:path';import{fileURLToPath}from'node:url';
 test('both reindeer and swinging rider remain on screen throughout a fast clean line at phone and desktop sizes',()=>{
  const r=new Race();r.start();let n=0;
@@ -67,9 +67,9 @@ test('the live runout camera clears the result card and tracks both riders on a 
  }
 });
 test('production scripts and art references are local assets including in CPU-only mode',async()=>{
- const dir=fileURLToPath(new URL('../dist/',import.meta.url));let files=(await readdir(dir)).filter(f=>/\.(?:html|mjs|css)$/.test(f)&&!f.startsWith('qa-')&&!f.startsWith('_'));
- let count=0;for(let file of files){let body=await readFile(path.join(dir,file),'utf8');
- for(let m of body.matchAll(/(?:src=|href=|from\s*|url\(|loadAsset\()\s*['"]?(\.\/[\w./-]+\.(?:mjs|webp|css|svg))['"]?/g)){count++;await access(path.join(dir,m[1]));}
+ const root=fileURLToPath(new URL('../',import.meta.url));let files=['index.html',...(await readdir(path.join(root,'src'))).filter(f=>/\.(?:mjs|css)$/.test(f)).map(f=>'src/'+f)];
+ let count=0;for(let file of files){let body=await readFile(path.join(root,file),'utf8');
+ for(let m of body.matchAll(/(?:src=|href=|from\s*|url\(|loadAsset\()\s*['"]?(\.{1,2}\/[\w./-]+\.(?:mjs|webp|css|svg))['"]?/g)){count++;const at=path.join(root,path.dirname(file),m[1]);await access(at).catch(()=>access(path.join(root,'public',m[1])));}
  assert.ok(!/https?:\/\/(?:cdn|unpkg|jsdelivr)/.test(body),'network dependency '+file);
  }assert.ok(count>=10);
 });

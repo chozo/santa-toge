@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {stat,readFile} from 'node:fs/promises';
-import {RaceMusic,LOOP_SECONDS,MUSIC_URL} from '../dist/music.mjs';
-import {TrailAudio} from '../dist/audio.mjs';
+import {RaceMusic,LOOP_SECONDS,MUSIC_URL} from '../src/music.mjs';
+import {TrailAudio} from '../src/audio.mjs';
 function rig(){
  const starts=[],stops=[],gains=[],sources=[];
  const ctx={currentTime:2,state:'running',createGain(){
