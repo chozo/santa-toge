@@ -49,8 +49,6 @@ npm run deploy   # dist/ を作り直してから公開
 E2E_URL=https://game.chozo.net/santa-toge/ npm run e2e   # 公開版の通しプレイを確認
 ```
 
-リポジトリは非公開で、ライセンスはまだ付けていない。
-
 ### ファビコンとSNS共有画像
 
 - `public/favicon.svg` はサンタクロースの顔。16px のタブ表示でも分かるよう、目と帽子を大きくしている。`public/favicon.png`（180px）は iPhone などのホーム画面用で、SVG から作る。
@@ -123,3 +121,9 @@ E2E_URL=https://game.chozo.net/santa-toge/ npm run e2e   # 公開版の通しプ
 - 自動演奏譜・楽器音色・レンダラー: `tools/music/render.py`。作り直す場合だけ Python 3、NumPy、SciPy、FFmpeg（libmp3lame）が必要です。プロジェクト直下で `python3 tools/music/render.py`。
 - `src/music.mjs` が存在する音源を一度だけデコードし、Web Audio APIで小節境界に合わせてループします。読み込みや音声出力が失敗してもレースは継続します。
 - ブラウザ音声QA: `node tools/qa/make-audio-preview.mjs` → ローカル配信の `qa-local-audio.html` を開き、「レーススタート」から音楽専用の再生状況・信号レベルを確認します。計測ページは配布対象外。確認後に `node tools/qa/make-audio-preview.mjs --clean` で削除してください。
+
+## ライセンス
+
+[MIT License](./LICENSE)（Copyright (c) 2026 chozo）です。改変・再配布・商用利用ができます。利用するときは、著作権表示とライセンス文を残してください。
+
+「サンタクロース峠」「chozo」の名前やロゴを、作者が関わっているように見える形で使わないでください。
